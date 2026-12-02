@@ -82,10 +82,10 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
                 <strong>{profile.phone ? `${profile.countryCode || '+39'} ${profile.phone}` : '—'}</strong>
               </div>
               <div className="v412-profile-value wide">
-                <small>{"" + uiText("Data di nascita") + ""}</small>
+                <small>{"" + uiText("Data di nascita (facoltativa per l’account)") + ""}</small>
                 <strong>{formatDateOfBirth(profile.dateOfBirth)}</strong>
               </div>
-              <div className="v412-profile-value"><small>{"" + uiText("Paese di nascita") + ""}</small><strong>{profile.birthCountry || '—'}</strong></div>
+              <div className="v412-profile-value"><small>{"" + uiText("Paese di nascita (facoltativo)") + ""}</small><strong>{profile.birthCountry || '—'}</strong></div>
               <div className="v412-profile-value"><small>{"" + uiText("Luogo di nascita") + ""}</small><strong>{profile.birthPlace || '—'}</strong></div>
             </div>
             <button className="v412-edit-profile" type="button" onClick={() => { setDraftProfile(profile); setEditingProfile(true); }}><Pencil size={16}/> {t('v412.settings.editMyData')}</button>
@@ -122,7 +122,7 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
               </div>
 
               <label className="wide v420-profile-dob">
-                <span>{"" + uiText("Data di nascita") + ""}</span>
+                <span>{"" + uiText("Data di nascita (facoltativa per l’account)") + ""}</span>
                 <input
                   value={draftProfile.dateOfBirth || ''}
                   onChange={(e)=>setDraftProfile({...draftProfile,dateOfBirth:e.target.value})}
@@ -131,8 +131,8 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
                   autoComplete="bday"
                 />
               </label>
-              <label className="wide v420-profile-dob"><span>{"" + uiText("Paese di nascita") + ""}</span><select value={draftProfile.birthCountry || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthCountry:e.target.value})}><option value="">{"" + uiText("Seleziona Paese") + ""}</option>{PHONE_COUNTRIES.map((country)=><option key={country.iso} value={country.name}>{country.flag} {country.name}</option>)}</select></label>
-              <label className="wide v420-profile-dob"><span>{"" + uiText("Luogo / città di nascita") + ""}</span><input value={draftProfile.birthPlace || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthPlace:e.target.value})} placeholder={uiText("Luogo di nascita")}/></label>
+              <label className="wide v420-profile-dob"><span>{"" + uiText("Paese di nascita (facoltativo)") + ""}</span><select value={draftProfile.birthCountry || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthCountry:e.target.value})}><option value="">{"" + uiText("Seleziona Paese") + ""}</option>{PHONE_COUNTRIES.map((country)=><option key={country.iso} value={country.name}>{country.flag} {country.name}</option>)}</select></label>
+              <label className="wide v420-profile-dob"><span>{"" + uiText("Luogo / città di nascita (facoltativo)") + ""}</span><input value={draftProfile.birthPlace || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthPlace:e.target.value})} placeholder={uiText("Luogo di nascita")}/></label>
             </div>
             <div className="v412-profile-actions"><button className="cancel" type="button" onClick={()=>{setDraftProfile(profile);setEditingProfile(false);}}>{t('common.close')}</button><button className="save" type="button" onClick={saveEditedProfile}>{t('common.save')}</button></div>
           </>
