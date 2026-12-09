@@ -10,6 +10,8 @@ export function applyNativeLayout(layout,root=document.documentElement){
     const value=Number(layout.safeArea?.[side]);
     if(Number.isFinite(value)&&value>=0)root.style.setProperty(`--wallaa-safe-${side}`,`${value}px`);
   }
+  const barBottom=Number(layout.barBottom ?? layout.safeArea?.bottom);
+  if(Number.isFinite(barBottom)&&barBottom>=0)root.style.setProperty('--wallaa-rail-bottom',`${barBottom}px`);
   const statusBottom=Number(layout.statusBottom);
   if(Number.isFinite(statusBottom)&&statusBottom>=0)root.style.setProperty('--wallaa-status-bottom',`${statusBottom}px`);
 }

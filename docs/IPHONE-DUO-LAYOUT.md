@@ -1,27 +1,34 @@
-# iPhone Duo layout — pending new SDK and physical QA
+# iPhone Duo layout — build 149, physical QA outstanding
 
-Based on the free 4.0.148 release; no replacement submitted to Apple.
+Based on the free 4.0.148 release. The submitted 148 has not been replaced in App Review.
 
-The reported screenshots show iOS legacy-SDK compatibility letterboxing, a fixed portrait app, a bottom HTML dock and clipped Home content. Installed tools: macOS 26.5.2, Xcode 26.6 / iOS SDK 26.5. App Store Xcode 27.2 and Apple’s Xcode requirements require macOS 26.6+. Software Update offers 26.7.3 (minor update, restart required). No OS update has been installed.
+## Toolchain and build
 
-Implementation:
-- UIKit scene publishes safe-area insets, status-bar boundary and physical navigation edge to the web bridge. On SDK 27.1+ it follows UITraitCollection.verticalBarEdge and registers for trait changes; the new API is excluded by compiler condition under the current older toolchain.
-- Custom HTML dock becomes a right/left rail according to the actual scene trait, with bottom navigation for contexts where UIKit specifies no vertical edge. No model-name, user-agent or screen-size detection.
-- Native app shell fills its available viewport, content scrolls separately from navigation, fixed phone-width constraints are removed. A container query arranges Home in two columns when actual content space allows it. Existing SOS hold handling is unchanged.
-- Portrait and landscape supported for iPhone, with the synchronization script preserving those orientations. iPad distribution stays disabled.
-- No polling, location changes or additional network activity introduced for layout. Native payloads are deduplicated and changes are event-driven.
+Luca completed the macOS update to 26.7.3 on December 9. Official App Store Xcode 27.2 (27B52) is installed; its license was accepted with explicit user authorization. iOS SDK 27.2 passes scripts/check-duo-sdk.mjs. Device Debug and simulator Debug builds succeeded; Release archive 149 is signed successfully at /private/tmp/Wallaa-149.xcarchive.
 
-Checks: 88 Node tests passed; all 102 WebKit UI tests passed, including 7 new geometry/reachability checks for outer/inner displays, bottom/right/left dock, folding/rotation, ordinary phone, short keyboard viewport and all dock destinations. Home and map screenshots inspected. Native Debug build succeeds with the installed old SDK, proving baseline bridge compilation only, NOT full Duo compatibility. The iOS 27.1 trait branch cannot be compiled/tested with that SDK. Physical Duo testing is outstanding.
+## Behavior
 
-Required before distributing the Duo correction:
-1. Update macOS to at least 26.6 and install official Xcode 27.1+.
-2. Run node scripts/check-duo-sdk.mjs (deliberately fails with legacy SDK).
-3. Build with the new SDK, verify the trait branch, inspect full display coverage, camera/status insets and fold reserved regions on simulator and actual Duo.
-4. Test open/closed, portrait/landscape, left/right Split View, keyboard, Home SOS reachability without a real SOS, Map, Messages and account flows.
-5. Assign a new build/version and upload only after those checks. Keep submitted 148 unchanged until a validated replacement is ready.
+UIKit publishes the current scene's safe-area insets, physical navigation edge and usable vertical bar boundaries to the web bridge. iOS 27.1+ uses verticalBarEdge and observes its system traits. Custom HTML navigation follows the system edge, becoming a left/right rail or bottom dock as appropriate. The app fills the available scene and supports portrait and landscape. No device-name, user-agent or hardcoded screen-size detection is used. iPad distribution stays disabled.
 
-Apple references:
+Simulator verification exposed that statusBarFrame is only 2 points high for a vertical system status bar on Duo. UIView.LayoutRegion.bar(onEdge:extent:) provides the actual usable region instead. Both top and bottom insets are respected, so the first/last item avoids the clock and camera even when rotation moves the camera to the bottom. Payloads are deduplicated and event-driven; no GPS, polling or additional networking is introduced.
+
+The Home uses two columns when actual content space allows it. Scrolling is separated from navigation. Existing SOS hold behavior is unchanged.
+
+## Evidence and limits
+
+- 88 Node tests passed for 149; 8 updated WebKit adaptive layout tests passed, including camera-above/camera-below, ordinary iPhone, left/right/bottom dock, transitions and a short keyboard viewport. The earlier full 102-test WebKit suite passed before the final bar-inset refinement.
+- The original app launched to onboarding in the iOS 27.2 standard iPhone simulator. No real account was created and location permission was declined.
+- Native Duo runtime 24B91016s (identifier iOS-27-2-iPhone19-4) is required; ordinary runtime 24B8117 cannot create a Duo.
+- Device Hub manual inspection used a separate temporary simulator bundle with the existing UI harness, real Home/Map/Messages/Settings components and local network responses. This bundle is not the Release archive and will not be distributed. Full screen, outer portrait/landscape, open landscape/portrait, partial fold, selected-screen continuity, keyboard presentation, and top/bottom camera clearance were inspected. Temporary diagnostic overlays/logs were removed from the final source and fixture.
+- Simulator first boot reported a data-migration warning but booted and ran the app. No physical Duo was connected: Luca declined that step for this session. Physical screen, Bluetooth, SOS delivery and long-running battery behavior are not established by this visual check. No real SOS was sent.
+- Deeper adaptation of scroll content to an active fold division, physical left/right Split View, camera-active inner-display occlusion, and a real-device check remain outstanding. This change does not claim complete support for every fold/camera configuration.
+
+## Distribution
+
+149 is prepared separately. Keep the 148 App Review submission unchanged until a validated replacement is selected. TestFlight/device validation is the next distribution step; the presence of a local archive does not mean Apple has received or processed it.
+
+## Apple references
+
 https://developer.apple.com/iphone-duo/prepare/
 https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo
 https://developer.apple.com/documentation/uikit/uitraitcollection/verticalbaredge
-https://developer.apple.com/xcode/system-requirements

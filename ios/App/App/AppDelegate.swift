@@ -2957,11 +2957,24 @@ class WallaaBridgeViewController: CAPBridgeViewController {
         #endif
         let insets = view.safeAreaInsets
         var statusBottom: CGFloat = 0
-        if let frame = view.window?.windowScene?.statusBarManager?.statusBarFrame {
-            let status = view.convert(frame, from: nil).intersection(view.bounds)
+        var barBottom = insets.bottom
+        if let scene = view.window?.windowScene, let frame = scene.statusBarManager?.statusBarFrame {
+            // UIKit reports the status frame in screen coordinates, not window coordinates.
+            let status = view.convert(frame, from: scene.screen.coordinateSpace).intersection(view.bounds)
             if !status.isNull && !status.isEmpty { statusBottom = status.maxY }
         }
-        return ["navigationEdge": edge, "statusBottom": statusBottom,
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *), edge != "bottom" {
+            // A vertical system status bar does not expose its occupied height through
+            // statusBarFrame. The bar layout region includes camera/status occlusions.
+            let physicalEdge: UIRectEdge = edge == "right" ? .right : .left
+            let width = max(88, edge == "right" ? insets.right : insets.left)
+            let barInsets = view.edgeInsets(for: .bar(onEdge: physicalEdge, extent: width))
+            statusBottom = max(statusBottom, barInsets.top)
+            barBottom = max(barBottom, barInsets.bottom)
+        }
+        #endif
+        return ["navigationEdge": edge, "statusBottom": statusBottom, "barBottom": barBottom,
                 "safeArea": ["top": insets.top, "right": insets.right,
                              "bottom": insets.bottom, "left": insets.left]]
     }
