@@ -1,6 +1,8 @@
 const alertUrl = import.meta.env.VITE_ALERT_API_URL || 'http://localhost:8787/api/alert';
 
 export const CONFIG = {
+  // Free first release: enabling sales requires a new reviewed binary.
+  applePurchasesEnabled: false,
   apiUrl: alertUrl,
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || alertUrl.replace(/\/api\/alert\/?$/, ''),
   demoMode: String(import.meta.env.VITE_DEMO_MODE || 'false').toLowerCase() === 'true',

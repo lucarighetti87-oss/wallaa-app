@@ -17,7 +17,7 @@ export default function ContactsScreen({ contacts, onAdd, onEdit, t, plan = 'bas
           <h1>{t('v4.contacts.title')}</h1>
           <p>{t('contacts.subtitle')}</p>
         </div>
-        <button className="v402-add-button" onClick={onAdd} aria-label={t('common.add')} disabled={contacts.length >= limit} title={contacts.length >= limit ? t(isPro ? 'v412.contacts.proLimit' : 'v412.contacts.basicLimit', { count: limit }) : ''}><Plus size={22}/></button>
+        <button className="v402-add-button" onClick={onAdd} aria-label={t('common.add')} disabled={contacts.length >= limit} title={contacts.length >= limit ? `${contacts.length}/${limit}` : ''}><Plus size={22}/></button>
       </header>
 
       <section className="v402-network-summary" aria-label={t('contacts.eyebrow')}>
@@ -31,11 +31,11 @@ export default function ContactsScreen({ contacts, onAdd, onEdit, t, plan = 'bas
         <div className="v410-center-icon"><Building2 size={23}/></div>
         <div className="v410-center-copy">
           <div className="v410-center-title"><strong>{t('v410.center.name')}</strong><span><LockKeyhole size={11}/>{t('v410.center.system')}</span></div>
-          <p>{t('v412.center.proBody')}</p>
+          <p>{uiText('Gli SOS possono essere inoltrati anche alla casella di sicurezza Wallaa.')}</p>
           <a href="mailto:safety@wallaasafety.com"><Mail size={13}/>safety@wallaasafety.com</a>
           <small>{t('v410.center.disclaimer')}</small>
         </div>
-      </section> : <section className="v410-operating-center v412-basic-center"><div className="v410-center-icon"><LockKeyhole size={21}/></div><div className="v410-center-copy"><div className="v410-center-title"><strong>{"" + uiText("Wallaa Operating Center") + ""}</strong><span>PRO</span></div><p>{t('v412.center.basicBody')}</p></div></section>}
+      </section> : null}
 
       <div className="contacts-v4-list">
         {contacts.map((contact) => (

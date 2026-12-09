@@ -1312,7 +1312,7 @@ const defaultLanguage = useMemo(() => detectDeviceLanguage(), []);
   }, [syncNetworkIdentity,healthCheck.data.settings?.enabled,healthCheck.updateContext]);
 
   const setGuardianMode = useCallback(async (enabled) => {
-    if (profileRef.current?.plan !== 'pro' && enabled) throw new Error('Guardian Mode è disponibile con Wallaa Pro.');
+    if (profileRef.current?.plan !== 'pro' && enabled) throw new Error('Funzione non disponibile per questo account.');
     const next = { ...profileRef.current, liveProtectionEnabled: Boolean(enabled) };
     setProfile(next); profileRef.current = next; await storage.setProfile(next);
     await syncNetworkIdentity({ nextProfile: next });

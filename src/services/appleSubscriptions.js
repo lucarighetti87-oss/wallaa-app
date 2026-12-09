@@ -3,8 +3,9 @@ import { CONFIG } from '../config';
 import { confirmApplePurchase } from './applePurchaseFlow.mjs';
 
 const Store = registerPlugin('WallaaStore');
-export const applePurchasesSupported = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
+export const applePurchasesSupported = () => CONFIG.applePurchasesEnabled && Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
 async function request(identity, path, body) {
+  if (!applePurchasesSupported()) throw new Error('Purchases are not offered in this version.');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30000);
   let response;
@@ -29,9 +30,9 @@ function confirm(identity, receipt, refresh) {
   }).finally(() => deliveries.delete(key)));
   return deliveries.get(key);
 }
-export async function loadAppleProduct(productId) { return Store.product({ productId }); }
+export async function loadAppleProduct(productId) { if (!applePurchasesSupported()) throw new Error('Purchases are not offered in this version.'); return Store.product({ productId }); }
 export async function purchaseApplePro(identity, status, refresh) {
-  if (!status?.enabled) throw new Error('Apple purchases are not available yet.');
+  if (!applePurchasesSupported() || !status?.enabled) throw new Error('Apple purchases are not available yet.');
   return confirm(identity, await Store.purchase({ productId: status.productId, appAccountToken: status.appAccountToken }), refresh);
 }
 export async function restoreApplePro(identity, refresh) {
@@ -73,4 +74,4 @@ export async function observeApplePurchases(identity, refresh) {
     return listener.remove();
   };
 }
-export const manageAppleSubscription = () => Store.manage();
+export const manageAppleSubscription = () => applePurchasesSupported() ? Store.manage() : Promise.reject(new Error('Purchases are not offered in this version.'));
