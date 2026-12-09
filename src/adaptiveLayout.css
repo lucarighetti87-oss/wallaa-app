@@ -1,0 +1,41 @@
+/* Native scene layout. Custom HTML navigation must follow UIKit's bar edge. */
+:root.wallaa-native-layout{--wallaa-safe-top:env(safe-area-inset-top,0px);--wallaa-safe-right:env(safe-area-inset-right,0px);--wallaa-safe-bottom:env(safe-area-inset-bottom,0px);--wallaa-safe-left:env(safe-area-inset-left,0px);--wallaa-rail-width:88px}
+:root.wallaa-native-layout body,:root.wallaa-native-layout #root{width:100%;height:100%;margin:0;overflow:hidden}
+:root.wallaa-native-layout .app-shell-v4{
+  width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;
+  height:var(--visual-viewport-height,100dvh)!important;min-height:0!important;max-height:none!important;
+  display:grid!important;grid-template-areas:'header' 'main' 'dock';grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden!important;
+  padding:0 var(--wallaa-safe-right) 0 var(--wallaa-safe-left);
+}
+:root.wallaa-native-layout .app-shell-v4>.aa-topbar{grid-area:header;position:relative!important;top:auto!important;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;min-height:calc(76px + var(--wallaa-safe-top))!important;padding:calc(12px + var(--wallaa-safe-top)) 16px 12px!important}
+:root.wallaa-native-layout .app-shell-v4>.app-main-v4{grid-area:main;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;padding-bottom:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+:root.wallaa-native-layout .app-shell-v4>.aa-bottom-nav{grid-area:dock;position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;min-height:calc(76px + var(--wallaa-safe-bottom))!important;height:auto!important;padding:8px 10px calc(10px + var(--wallaa-safe-bottom))!important;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+:root.wallaa-native-layout .app-shell-v4>.aa-bottom-nav button{min-width:0;min-height:48px;position:relative}
+:root.wallaa-native-layout .app-shell-v4>.app-main-v4>.screen-transition{width:100%;min-width:0;min-height:100%}
+:root.wallaa-native-layout .app-shell-v4 .w37-home{max-width:none!important}
+:root.wallaa-native-layout .app-shell-v4 .w37-scroll-content{box-sizing:border-box;min-height:0!important;padding-bottom:28px!important}
+:root.wallaa-native-layout .app-shell-v4 .wallaa-chat-screen{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important}
+:root.wallaa-native-layout .app-shell-v4 .wallaa-messages-screen{max-width:none!important}
+:root.wallaa-native-layout .app-shell-v4 .v402-map-panel{max-width:none!important}
+:root.wallaa-native-layout[data-navigation-edge='right'] .app-shell-v4{padding-right:0;grid-template-areas:'header dock' 'main dock';grid-template-columns:minmax(0,1fr) max(var(--wallaa-rail-width),var(--wallaa-safe-right));grid-template-rows:auto minmax(0,1fr)}
+:root.wallaa-native-layout[data-navigation-edge='left'] .app-shell-v4{padding-left:0;grid-template-areas:'dock header' 'dock main';grid-template-columns:max(var(--wallaa-rail-width),var(--wallaa-safe-left)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+:root.wallaa-native-layout:is([data-navigation-edge='left'],[data-navigation-edge='right']) .app-shell-v4>.aa-bottom-nav{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(4,minmax(52px,1fr))!important;align-content:stretch;min-height:0!important;overflow-y:auto;padding:max(16px,var(--wallaa-status-bottom,0px)) 8px max(16px,var(--wallaa-rail-bottom,var(--wallaa-safe-bottom)))!important;border-top:0!important;border-left:1px solid #215569;gap:6px}
+:root.wallaa-native-layout[data-navigation-edge='left'] .app-shell-v4>.aa-bottom-nav{border-left:0!important;border-right:1px solid #215569}
+:root.wallaa-native-layout:is([data-navigation-edge='left'],[data-navigation-edge='right']) .app-shell-v4>.aa-bottom-nav button{width:100%;min-width:0;font-size:11px!important;gap:5px!important;border-radius:16px}
+:root.wallaa-native-layout:is([data-navigation-edge='left'],[data-navigation-edge='right']) .app-shell-v4>.aa-bottom-nav button.active{background:#0b354b}
+:root.wallaa-native-layout:is([data-navigation-edge='left'],[data-navigation-edge='right']) .app-shell-v4>.aa-bottom-nav button::before{display:none!important}
+:root.wallaa-native-layout .app-shell-v4:not(:has(>.aa-topbar)){grid-template-rows:0 minmax(0,1fr) auto}
+:root.wallaa-native-layout .app-shell-v4:not(:has(>.aa-bottom-nav)){grid-template-columns:minmax(0,1fr);grid-template-areas:'header' 'main';grid-template-rows:auto minmax(0,1fr);padding-left:var(--wallaa-safe-left);padding-right:var(--wallaa-safe-right)}
+:root.wallaa-native-layout .app-shell-v4:not(:has(>.aa-topbar,>.aa-bottom-nav)){grid-template-rows:0 minmax(0,1fr)}
+/* Let content, not the physical screen or a phone model, choose its columns. */
+:root.wallaa-native-layout .app-main-v4{container-type:inline-size}
+@container(min-width:640px){
+  :root.wallaa-native-layout .w37-scroll-content{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start!important;align-items:start;gap:18px!important;max-width:1120px;margin:0 auto}
+  :root.wallaa-native-layout .w37-user-hero-row{grid-column:1/-1}
+  :root.wallaa-native-layout .w37-sos-section{grid-column:2;grid-row:2 / span 2;align-self:center;margin:0!important}
+  :root.wallaa-native-layout .w37-status-card,:root.wallaa-native-layout .w37-device-card{grid-column:1}
+  :root.wallaa-native-layout .w37-grid-actions{grid-column:1/-1}
+  :root.wallaa-native-layout .v401-settings-screen{max-width:1120px!important;margin:0 auto}
+}
+:root.wallaa-native-layout .app-shell-v4>.aa-bottom-nav button[aria-current='page']{color:#38d9ff!important}
+:root.wallaa-native-layout .app-shell-v4>.aa-bottom-nav button:not([aria-current='page']){color:#819bad!important}

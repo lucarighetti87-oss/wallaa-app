@@ -20,6 +20,7 @@ const items = [
           type="button"
           key={id}
           className={active === id ? 'active' : ''}
+          aria-current={active === id ? 'page' : undefined}
           onClick={() => onChange(id)}
         >
           <Icon size={22}/>

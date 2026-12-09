@@ -35,11 +35,11 @@ if (fs.existsSync(iosPlist)) {
   plist = ensurePlistKey(plist, 'NSLocationAlwaysAndWhenInUseUsageDescription', '\t<string>Wallaa può usare la posizione in background per aggiornare un SOS attivo, la disponibilità del tuo ruolo Sentinel e i rilevamenti della rete Wallaa quando queste funzioni sono abilitate. I Guardian ricevono la tua posizione solo durante un SOS attivo e con i permessi previsti.</string>');
   plist = ensurePlistKey(plist, 'NSCameraUsageDescription', '\t<string>Wallaa usa la fotocamera per scansionare i QR code della Rete di Sicurezza e, se richiedi il ruolo Sentinel, acquisire le foto e i documenti richiesti per la verifica.</string>');
   plist = ensurePlistKey(plist, 'UIBackgroundModes', '\t<array>\n\t\t<string>bluetooth-central</string>\n\t\t<string>location</string>\n\t\t<string>remote-notification</string>\n\t</array>');
-  // App Store 1.0 scope: iPhone portrait only. This prevents untested iPad/landscape layouts from being advertised.
-  plist = plist.replace(/\t<key>UISupportedInterfaceOrientations<\/key>\n\t<array>[\s\S]*?\t<\/array>/, '\t<key>UISupportedInterfaceOrientations</key>\n\t<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');
+  // Native layout adapts to rotation and both Duo displays; iPad distribution stays disabled.
+  plist = plist.replace(/\t<key>UISupportedInterfaceOrientations<\/key>\n\t<array>[\s\S]*?\t<\/array>/, '\t<key>UISupportedInterfaceOrientations</key>\n\t<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t\t<string>UIInterfaceOrientationLandscapeLeft</string>\n\t\t<string>UIInterfaceOrientationLandscapeRight</string>\n\t</array>');
   plist = plist.replace(/\t<key>UISupportedInterfaceOrientations~ipad<\/key>\n\t<array>[\s\S]*?\t<\/array>/, '\t<key>UISupportedInterfaceOrientations~ipad</key>\n\t<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');
   fs.writeFileSync(iosPlist, plist);
-  console.log('✓ Info.plist Wallaa Safe Button aggiornato (iPhone portrait)');
+  console.log('✓ Info.plist Wallaa Safe Button aggiornato (iPhone adaptive)');
 }
 
 // Release-safe startup guard: keep CoreBluetooth initialization deferred until after launch.

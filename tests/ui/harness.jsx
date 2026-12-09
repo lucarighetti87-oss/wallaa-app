@@ -15,7 +15,7 @@ import HomeV4Screen from '../../src/screens/HomeV4Screen.jsx';
 import {translate} from '../../src/i18n.js';
 import V4BottomNav from '../../src/components/V4BottomNav.jsx';
 import {setUiLanguage} from '../../src/uiText.js';
-import React,{useCallback,useState} from 'react';
+import React,{useCallback,useState,useLayoutEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import SafetyPermissionGuide from '../../src/components/SafetyPermissionGuide.jsx';
 import MapScreen from '../../src/screens/MapScreen.jsx';
@@ -29,11 +29,14 @@ import SettingsScreen from '../../src/screens/SettingsScreen.jsx';
 import DeviceScreen from '../../src/screens/DeviceScreen.jsx';
 import SentinelScreen from '../../src/screens/SentinelScreen.jsx';
 import '../../src/styles.css';
+import '../../src/adaptiveLayout.css';
+import {installAdaptiveLayout} from '../../src/utils/adaptiveLayout';
 import {installIOSViewportFix} from '../../src/utils/iosViewportFix.js';
 
 const parameters=new URLSearchParams(location.search);
 document.documentElement.dataset.theme=parameters.get('theme')||'dark';
 installIOSViewportFix();
+installAdaptiveLayout();
 setUiLanguage(parameters.get('language')||'it');
 await storage.setNativeSentinel({active:parameters.has('sentinel'),available:parameters.has('sentinel'),status:parameters.has('sentinel')?'available':'offline'});
 const mode=parameters.get('mode')||'active';
@@ -93,7 +96,24 @@ function DelayedMapHarness({identity,t}){
  const [location,setLocation]=useState(null);
  return <div className="app-shell-v4"><button onClick={()=>setLocation({latitude:45,longitude:9})}>Fornisci posizione di prova</button><MapScreen currentLocation={location} locationStatus="checking" networkIdentity={identity} t={t} language="it"/></div>;
 }
+function AdaptiveHarness(){
+ const [screen,setScreen]=useState('home');
+ useLayoutEffect(()=>{const main=document.querySelector('.app-main-v4');if(main)main.scrollTop=0;},[screen]);
+ const t=(key,vars)=>translate('it',key,vars);
+ const profile={firstName:'Luca',language:'it',plan:'basic'};
+ return <div className={`app-shell-v4 screen-${screen}`}>
+  <V4TopBar onMenu={()=>{window.openedMenu=true;}} onNotifications={()=>{window.openedNotifications=true;}}/>
+  <main className="app-main-v4"><div className="screen-transition">
+   {screen==='home'&&<HomeV4Screen profile={profile} telemetry={{battery:76}} connectionStatus="connected" networkState={{status:'ready'}} onNavigate={setScreen} onSOSStart={()=>{window.testSOSCalls=(window.testSOSCalls||0)+1;}} t={t}/>}
+   {screen==='map'&&<MapScreen currentLocation={{latitude:45,longitude:9}} networkIdentity={{installationId:'ui-test',authToken:'test-only'}} locationStatus="ready" t={t} language="it"/>}
+   {screen==='messages'&&<MessagesScreen networkIdentity={{installationId:'ui-test',authToken:'test-only'}} onOpenChat={()=>{}}/>}
+   {screen==='settings'&&<SettingsScreen profile={profile} onSaveProfile={async()=>{}} systemHealth={{status:'ready'}} networkState={{status:'ready'}} t={t}/>}
+  </div></main>
+  <V4BottomNav active={screen} onChange={setScreen}/>
+ </div>;
+}
 function Harness(){
+ if(parameters.get('screen')==='adaptive')return <AdaptiveHarness/>;
  if(parameters.get('screen')==='health-notifications')return <HealthNotificationHarness/>;
  if(parameters.get('screen')==='health')return <HealthHarness/>;
  const[language,setLanguage]=useState(parameters.get('language')||'it');setUiLanguage(language);const t=(key,vars)=>translate(language,key,vars);
