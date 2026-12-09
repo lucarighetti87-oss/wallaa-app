@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test';
+// Each scenario includes cold module loading, geometry checks and two screenshots.
+// Keep per-assertion waits unchanged; allow slower Linux WebKit to finish the scenario.
+test.setTimeout(40000);
 async function geometry(page,edge,safeArea={},statusBottom=0,barBottom=safeArea.bottom||0){
  await page.evaluate(detail=>window.dispatchEvent(new CustomEvent('wallaa:native-layout',{detail})),{navigationEdge:edge,safeArea:{top:0,right:0,bottom:0,left:0,...safeArea},statusBottom,barBottom});
 }

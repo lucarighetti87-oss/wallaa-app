@@ -16,7 +16,7 @@ The Home uses two columns when actual content space allows it. Scrolling is sepa
 
 ## Evidence and limits
 
-- 88 Node tests passed for 149; 8 updated WebKit adaptive layout tests passed, including camera-above/camera-below, ordinary iPhone, left/right/bottom dock, transitions and a short keyboard viewport. The earlier full 102-test WebKit suite passed before the final bar-inset refinement.
+- 88 Node tests passed for 149; 8 updated WebKit adaptive layout tests passed, including camera-above/camera-below, ordinary iPhone, left/right/bottom dock, transitions and a short keyboard viewport. The first full GitHub run passed 102/103: the first cold-start adaptive scenario reached its overall 20-second deadline while the map heading was already in the page snapshot. Its scenario budget is now 40 seconds with unchanged per-assertion waits; the 8 affected tests passed again locally (14.8 seconds total). Full CI rerun pending.
 - The original app launched to onboarding in the iOS 27.2 standard iPhone simulator. No real account was created and location permission was declined.
 - Native Duo runtime 24B91016s (identifier iOS-27-2-iPhone19-4) is required; ordinary runtime 24B8117 cannot create a Duo.
 - Device Hub manual inspection used a separate temporary simulator bundle with the existing UI harness, real Home/Map/Messages/Settings components and local network responses. This bundle is not the Release archive and will not be distributed. Full screen, outer portrait/landscape, open landscape/portrait, partial fold, selected-screen continuity, keyboard presentation, and top/bottom camera clearance were inspected. Temporary diagnostic overlays/logs were removed from the final source and fixture.
