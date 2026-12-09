@@ -152,7 +152,7 @@ export default function GuardianModeScreen({
         onClick={()=>onToggle?.(!active)}
         disabled={profile?.plan!=='pro'}
       >
-        {profile?.plan!=='pro'?uiText("Guardian Mode richiede Wallaa Pro"):active?uiText("Termina Guardian Mode"):uiText("Attiva Guardian Mode")}
+        {profile?.plan!=='pro'?uiText("Funzione non disponibile per questo account"):active?uiText("Termina Guardian Mode"):uiText("Attiva Guardian Mode")}
       </button>
     </section>
 

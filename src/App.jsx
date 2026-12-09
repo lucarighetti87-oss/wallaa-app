@@ -1,6 +1,4 @@
 import HelpScreen from './screens/HelpScreen';
-import {appleDeletionNotice} from './components/AppleProSubscription';
-import {observeApplePurchases,applePurchasesSupported} from './services/appleSubscriptions';
 import HealthCheckScreen from './screens/HealthCheckScreen';
 import GuardianContactEditor from './components/GuardianContactEditor';
 import {setUiLanguage} from './uiText.js';
@@ -46,14 +44,6 @@ const emptyContact = {
 
 export default function App() {
   const safe = useWallaaSafe();
-  useEffect(() => {
-    let cancelled = false, stop;
-    observeApplePurchases(safe.networkIdentity, safe.refreshNetwork).then(cleanup => {
-      if (cancelled) cleanup(); else stop = cleanup;
-    }).catch(() => {});
-    return () => { cancelled = true; stop?.(); };
-  }, [safe.networkIdentity?.authToken, safe.refreshNetwork]);
-
   const [screen, setScreen] = useState('home');
 
   // WALLAA 4.0.72 — every normal screen opens from the top.
@@ -299,7 +289,7 @@ export default function App() {
   }
 
   async function deleteAccount() {
-    if (!confirm(t('v4.confirm.deleteAccount') + (applePurchasesSupported() ? '\n\n' + appleDeletionNotice(language) : ''))) return;
+    if (!confirm(t('v4.confirm.deleteAccount'))) return;
     try { await safe.deleteAccount(); setScreen('home'); }
     catch (error) { safe.setToast({ type: 'error', text: error.message }); }
   }

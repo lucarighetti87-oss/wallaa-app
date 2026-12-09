@@ -4,7 +4,7 @@ test('Aiuto is reachable from the dropdown menu and closes it',async({page})=>{
 });
 test('help explains the actual logos and opens searchable illustrated function cards',async({page},testInfo)=>{
  await page.goto('/tests/ui/index.html?screen=help');await expect(page.getByRole('heading',{name:'Aiuto',exact:true})).toBeVisible();await expect(page.getByRole('img',{name:'Logo Wallaa'})).toBeVisible();await expect(page.getByRole('img',{name:'Logo Sentinel'})).toBeVisible();
- await page.getByLabel('Cerca nella guida').fill('Guardian Pro');await page.locator('details').filter({has:page.locator('strong',{hasText:/^Guardian Pro$/})}).locator('summary').click();await expect(page.locator('details[open]')).toContainText('non coincide con l’abbonamento Wallaa Pro');
+ await page.getByLabel('Cerca nella guida').fill('Guardian Pro');await page.locator('details').filter({has:page.locator('strong',{hasText:/^Guardian Pro$/})}).locator('summary').click();await expect(page.locator('details[open]')).toContainText('Guardian Pro identifica il ruolo del contatto nella tua rete.');
  await page.getByLabel('Cerca nella guida').fill('due click');const topic=page.locator('details').filter({has:page.locator('strong',{hasText:'Un click o due click'})});await topic.locator('summary').click();await expect(topic).toContainText('due volte entro due secondi');await topic.getByRole('button',{name:'Apri la funzione'}).click();expect(await page.evaluate(()=>window.helpTarget)).toBe('device');
  await page.getByLabel('Cerca nella guida').fill('xyznonexistent');await expect(page.getByText(/Nessun argomento trovato/)).toBeVisible();
  await page.getByLabel('Cerca nella guida').fill('');await page.screenshot({path:testInfo.outputPath('help-mobile.png'),fullPage:true});

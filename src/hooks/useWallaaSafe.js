@@ -1,3 +1,4 @@
+import {registrationProfileComplete} from '../services/registrationProfile.mjs';
 import {mergeGuardianNotifications} from '../services/guardianNotifications.mjs';
 import {pollSentinelMembership} from '../services/sentinelHeartbeat.mjs';
 import {getSentinelLocation} from '../services/location';
@@ -1311,7 +1312,7 @@ const defaultLanguage = useMemo(() => detectDeviceLanguage(), []);
   }, [syncNetworkIdentity,healthCheck.data.settings?.enabled,healthCheck.updateContext]);
 
   const setGuardianMode = useCallback(async (enabled) => {
-    if (profileRef.current?.plan !== 'pro' && enabled) throw new Error('Guardian Mode è disponibile con Wallaa Pro.');
+    if (profileRef.current?.plan !== 'pro' && enabled) throw new Error('Funzione non disponibile per questo account.');
     const next = { ...profileRef.current, liveProtectionEnabled: Boolean(enabled) };
     setProfile(next); profileRef.current = next; await storage.setProfile(next);
     await syncNetworkIdentity({ nextProfile: next });
@@ -1327,19 +1328,11 @@ const defaultLanguage = useMemo(() => detectDeviceLanguage(), []);
   const dismissResolvedAlert = useCallback(() => setResolvedAlert(null), []);
 
   const completeOnboarding = useCallback(async ({ password, confirmPassword: _confirmPassword, ...next }) => {
-    if (
-      !next.firstName?.trim() ||
-      !next.lastName?.trim() ||
-      !next.email?.trim() ||
-      !next.phone?.trim() ||
-      !next.dateOfBirth?.trim() ||
-      !next.birthCountry?.trim() ||
-      !next.birthPlace?.trim()
-    ) throw new Error(tx('v405.auth.completeFields'));
+    if (!registrationProfileComplete(next)) throw new Error(tx('v405.auth.completeFields'));
     if (!next.privacyAccepted || !next.termsAccepted || !next.safetyNoticeAccepted) throw new Error(tx('v405.auth.acceptLegal'));
     if (!password || password.length < 8) throw new Error(tx('v405.auth.passwordLength'));
     const baseIdentity = networkIdentityRef.current || newNetworkIdentity();
-    const draftProfile = { ...profileRef.current, ...next, privacyPolicyVersion: next.privacyPolicyVersion||CONFIG.privacyPolicyVersion, termsVersion: next.termsVersion||CONFIG.termsVersion, safetyNoticeVersion: next.safetyNoticeVersion||CONFIG.safetyNoticeVersion, name: `${next.firstName} ${next.lastName}`.trim(), plan: 'basic', networkObserverEnabled:true, sosLocationEnabled: true, liveProtectionEnabled: false, onboardingComplete: true };
+    const draftProfile = { ...profileRef.current, ...next, dateOfBirth:null, birthCountry:'', birthPlace:'', privacyPolicyVersion: next.privacyPolicyVersion||CONFIG.privacyPolicyVersion, termsVersion: next.termsVersion||CONFIG.termsVersion, safetyNoticeVersion: next.safetyNoticeVersion||CONFIG.safetyNoticeVersion, name: `${next.firstName} ${next.lastName}`.trim(), plan: 'basic', networkObserverEnabled:true, sosLocationEnabled: true, liveProtectionEnabled: false, onboardingComplete: true };
     const registered = await registerWallaaAccount({ installationId: baseIdentity.installationId, profile: draftProfile, password, platform: Capacitor.getPlatform() });
     if (registered?.pendingVerification) return registered;
     const identity = { ...baseIdentity, userId: registered.userId, authToken: registered.authToken, qrToken: registered.qrToken || '', qrPayload: registered.qrPayload || '' };

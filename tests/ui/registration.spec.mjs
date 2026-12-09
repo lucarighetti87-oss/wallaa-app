@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+test('registration succeeds without collecting birth details and still requires adult confirmation',async({page},testInfo)=>{
+ await page.goto('/tests/ui/index.html?screen=registration');
+ await page.getByPlaceholder('Nome',{exact:true}).fill('Review');
+ await page.getByPlaceholder('Cognome',{exact:true}).fill('Test');
+ await page.getByPlaceholder('Email',{exact:true}).fill('review@example.invalid');
+ await page.getByPlaceholder('Numero di telefono',{exact:true}).fill('3331234567');
+ await page.getByPlaceholder('Crea una password',{exact:true}).fill('Test-only-147!');
+ await page.getByPlaceholder('Conferma la password',{exact:true}).fill('Test-only-147!');
+ await expect(page.locator('input[type=date]')).toHaveCount(0);
+ await expect(page.getByText('Luogo / città di nascita',{exact:true})).toHaveCount(0);
+ const checks=page.locator('.onboarding-consents input[type=checkbox]');
+ for(let i=1;i<4;i++)await checks.nth(i).check({force:true});
+ const submit=page.getByRole('button',{name:'Registrati',exact:true});
+ await expect(submit).toBeDisabled();
+ await checks.first().check({force:true});
+ await expect(submit).toBeEnabled();
+ await page.screenshot({path:testInfo.outputPath('registration-without-birth-data.png'),fullPage:true});
+ await submit.click();
+ await expect.poll(()=>page.evaluate(()=>window.registrationSubmitted?.adultConfirmed)).toBe(true);
+ expect(await page.evaluate(()=>Object.keys(window.registrationSubmitted))).not.toContain('dateOfBirth');
+ expect(await page.evaluate(()=>Object.keys(window.registrationSubmitted))).not.toContain('birthPlace');
+});

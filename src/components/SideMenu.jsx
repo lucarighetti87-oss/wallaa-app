@@ -54,7 +54,7 @@ export default function SideMenu({ open, onClose, onNavigate, active, profile, d
         <div className="side-user-card"><CircleUserRound size={38}/><div><strong>{name}</strong><span>{profile?.email || t('v4.menu.ecosystem')}</span></div></div>
         <nav className="side-nav" aria-label={uiText("Menu Wallaa")}>
           {/* WALLAA_V4_0_66_SENTINEL_ACCESS_FIX: Sentinel role/network entry is visible to every authenticated plan. SOS dispatch remains a backend Pro entitlement. */}
-          <button type="button" className={`${active === 'sentinel' ? 'active' : ''} side-sentinel-item`.trim()} onClick={() => navigate('sentinel')}><img src="/sentinel-shield.png" alt="" className="side-sentinel-icon"/><span>Sentinel</span>{profile?.plan === 'pro' ? <em>PRO</em> : null}</button>
+          <button type="button" className={`${active === 'sentinel' ? 'active' : ''} side-sentinel-item`.trim()} onClick={() => navigate('sentinel')}><img src="/sentinel-shield.png" alt="" className="side-sentinel-icon"/><span>Sentinel</span></button>
           {items.map(([id,key,Icon]) => (
             <button type="button" key={id} className={active===id?'active':''} onClick={() => navigate(id)}>
               <Icon size={19}/><span>{id==='network'?uiText('Rete di Sicurezza'):id==='help'?uiText('Aiuto'):t(key)}</span>

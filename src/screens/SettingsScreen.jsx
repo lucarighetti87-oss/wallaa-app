@@ -1,5 +1,4 @@
 import {receiverErrorText} from '../services/networkReceiver.js';
-import AppleProSubscription from '../components/AppleProSubscription';
 import {uiText,uiLocale} from '../uiText.js';
 import {
   Bluetooth, CheckCircle2, CircleAlert, Database, Globe2, Mail, MapPin, QrCode,
@@ -82,10 +81,10 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
                 <strong>{profile.phone ? `${profile.countryCode || '+39'} ${profile.phone}` : '—'}</strong>
               </div>
               <div className="v412-profile-value wide">
-                <small>{"" + uiText("Data di nascita") + ""}</small>
+                <small>{"" + uiText("Data di nascita (facoltativa per l’account)") + ""}</small>
                 <strong>{formatDateOfBirth(profile.dateOfBirth)}</strong>
               </div>
-              <div className="v412-profile-value"><small>{"" + uiText("Paese di nascita") + ""}</small><strong>{profile.birthCountry || '—'}</strong></div>
+              <div className="v412-profile-value"><small>{"" + uiText("Paese di nascita (facoltativo)") + ""}</small><strong>{profile.birthCountry || '—'}</strong></div>
               <div className="v412-profile-value"><small>{"" + uiText("Luogo di nascita") + ""}</small><strong>{profile.birthPlace || '—'}</strong></div>
             </div>
             <button className="v412-edit-profile" type="button" onClick={() => { setDraftProfile(profile); setEditingProfile(true); }}><Pencil size={16}/> {t('v412.settings.editMyData')}</button>
@@ -122,7 +121,7 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
               </div>
 
               <label className="wide v420-profile-dob">
-                <span>{"" + uiText("Data di nascita") + ""}</span>
+                <span>{"" + uiText("Data di nascita (facoltativa per l’account)") + ""}</span>
                 <input
                   value={draftProfile.dateOfBirth || ''}
                   onChange={(e)=>setDraftProfile({...draftProfile,dateOfBirth:e.target.value})}
@@ -131,8 +130,8 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
                   autoComplete="bday"
                 />
               </label>
-              <label className="wide v420-profile-dob"><span>{"" + uiText("Paese di nascita") + ""}</span><select value={draftProfile.birthCountry || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthCountry:e.target.value})}><option value="">{"" + uiText("Seleziona Paese") + ""}</option>{PHONE_COUNTRIES.map((country)=><option key={country.iso} value={country.name}>{country.flag} {country.name}</option>)}</select></label>
-              <label className="wide v420-profile-dob"><span>{"" + uiText("Luogo / città di nascita") + ""}</span><input value={draftProfile.birthPlace || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthPlace:e.target.value})} placeholder={uiText("Luogo di nascita")}/></label>
+              <label className="wide v420-profile-dob"><span>{"" + uiText("Paese di nascita (facoltativo)") + ""}</span><select value={draftProfile.birthCountry || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthCountry:e.target.value})}><option value="">{"" + uiText("Seleziona Paese") + ""}</option>{PHONE_COUNTRIES.map((country)=><option key={country.iso} value={country.name}>{country.flag} {country.name}</option>)}</select></label>
+              <label className="wide v420-profile-dob"><span>{"" + uiText("Luogo / città di nascita (facoltativo)") + ""}</span><input value={draftProfile.birthPlace || ''} onChange={(e)=>setDraftProfile({...draftProfile,birthPlace:e.target.value})} placeholder={uiText("Luogo di nascita")}/></label>
             </div>
             <div className="v412-profile-actions"><button className="cancel" type="button" onClick={()=>{setDraftProfile(profile);setEditingProfile(false);}}>{t('common.close')}</button><button className="save" type="button" onClick={saveEditedProfile}>{t('common.save')}</button></div>
           </>
@@ -221,25 +220,14 @@ export default function SettingsScreen({onPermissions, networkReceiverStatus={},
       <button className="v405-signout-button" onClick={onSignOut}><LogOut size={18}/> {t('v405.auth.signOut')}</button>
       <button className="delete-account-button" onClick={onDeleteAccount}><Trash2 size={18}/> {t('v4.settings.deleteAccount')}</button>
       </div>
-      <div className="settings-tier settings-tier-pro" role="region" aria-labelledby="settings-pro-title">
-      <header className="settings-tier-heading"><Crown size={21}/><div><h2 id="settings-pro-title">Wallaa Pro</h2><p>{uiText('Le funzioni aggiuntive del piano Pro, tutte in un unico posto.')}</p></div></header>
-      <section className="v4-settings-card v412-plan-card">
-        <div className="settings-row-title"><Crown size={19}/><div><strong>Wallaa Pro</strong><span>{t('v412.pro.subtitle')}</span></div></div>
-        <span className={`v412-plan-badge ${isPro ? 'pro' : ''}`}><Crown size={12}/>{isPro ? t('v412.pro.active') : t('v412.pro.basicPlan')}</span>
-        <div className="v412-feature-list">
-          <div className="v412-feature-row"><UsersRound size={18}/><span><strong>{t('v412.pro.contactsTitle')}</strong><small>{isPro ? t('v412.pro.contactsPro') : t('v412.pro.contactsBasic')}</small></span><i className={`v412-feature-state ${isPro?'':'locked'}`}>{isPro ? t('v412.pro.included') : 'PRO'}</i></div>
-          <div className="v412-feature-row"><Server size={18}/><span><strong>{"" + uiText("Wallaa Operating Center") + ""}</strong><small>{t('v412.pro.centerBody')}</small></span><i className={`v412-feature-state ${isPro?'':'locked'}`}>{isPro ? t('v412.pro.activeShort') : 'PRO'}</i></div>
-          <div className="v412-feature-row"><Navigation size={18}/><span><strong>{t('v412.pro.liveTitle')}</strong><small>{isPro ? t('v412.pro.livePro') : t('v412.pro.liveBasic')}</small></span><i className={`v412-feature-state ${isPro?'':'locked'}`}>{isPro ? t('v412.pro.activeShort') : 'PRO'}</i></div>
-        </div>
-        <AppleProSubscription identity={networkIdentity} isPro={isPro} language={profile.language} refresh={onSubscriptionChanged}/>
-      </section>
+      {isPro && <div className="settings-tier settings-tier-pro">
       <section className={`v4-settings-card settings-switch-row v419-live-protection ${!isPro ? 'locked' : ''}`}>
-        <div className="settings-row-title"><Navigation size={19}/><div><strong>Guardian Mode</strong><span>{isPro ? uiText("I Guardian ricevono la tua posizione solo durante un SOS attivo. iOS può sospendere gli aggiornamenti in background.") : uiText("Disponibile con Wallaa Pro.")}</span></div></div>
+        <div className="settings-row-title"><Navigation size={19}/><div><strong>Guardian Mode</strong><span>{uiText("I Guardian ricevono la tua posizione solo durante un SOS attivo. iOS può sospendere gli aggiornamenti in background.")}</span></div></div>
         <label className="v4-switch"><input type="checkbox" disabled={!isPro} checked={isPro && profile.liveProtectionEnabled === true} onChange={(e)=>onSaveProfile({...profile,liveProtectionEnabled:e.target.checked})}/><span/></label>
       </section>
 
-      <button type="button" className="health-settings-entry" onClick={()=>onNavigate?.('health-check')}><Activity size={23}/><span><strong>Health Check</strong><small>{uiText('Controllo del movimento e conferma di benessere')}</small></span><i>PRO</i></button>
-      </div>
+      <button type="button" className="health-settings-entry" onClick={()=>onNavigate?.('health-check')}><Activity size={23}/><span><strong>Health Check</strong><small>{uiText('Controllo del movimento e conferma di benessere')}</small></span></button>
+      </div>}
     </div>
   );
 }

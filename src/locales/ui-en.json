@@ -793,5 +793,14 @@
   "Sentinel da aggiornare": "Sentinels awaiting an update",
   "Ultimo riferimento noto: disponibilità da confermare.": "Last known reference: availability needs confirmation.",
   "{available} disponibili · {stale} da aggiornare · {missing} senza posizione": "{available} available · {stale} awaiting update · {missing} without location",
-  "{enabled} abilitate · {offline} offline · {busy} in intervento": "{enabled} enabled · {offline} offline · {busy} responding"
+  "{enabled} abilitate · {offline} offline · {busy} in intervento": "{enabled} enabled · {offline} offline · {busy} responding",
+  "Confermo di avere almeno 18 anni": "I confirm that I am at least 18 years old",
+  "Data di nascita (facoltativa per l’account)": "Date of birth (optional for your account)",
+  "Paese di nascita (facoltativo)": "Country of birth (optional)",
+  "Luogo / città di nascita (facoltativo)": "Place / city of birth (optional)",
+  "Funzione non disponibile per questo account": "This feature is not available for this account",
+  "Guardian Pro identifica il ruolo del contatto nella tua rete.": "Guardian Pro identifies the contact’s role in your safety network.",
+  "Profilo e privacy": "Profile and privacy",
+  "Rete Sentinel e richieste di aiuto": "Sentinel network and requests for help",
+  "Gli SOS possono essere inoltrati anche alla casella di sicurezza Wallaa.": "SOS alerts can also be forwarded to the Wallaa safety mailbox."
 }

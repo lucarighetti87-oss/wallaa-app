@@ -167,7 +167,7 @@ export default function HomeV4Screen({
 
         <button type="button" className="w37-holo-card w37-sentinel-card-home" onClick={() => onNavigate?.('sentinel')}>
           <img src="/sentinel-shield.png" alt="" className="w454-sentinel-menu-icon"/>
-          <span className="w37-card-copy"><strong>Sentinel {sentinelActive&&<span className="sentinel-mode-label">{uiText('Attiva')}</span>} {profile?.plan === 'pro' ? <em className="w454-pro-chip">PRO</em> : null}</strong><small>{profile?.plan === 'pro' ? uiText("Rete Sentinel + protezione SOS Pro") : uiText("Vedi la rete e candidati come Sentinel")}</small></span>
+          <span className="w37-card-copy"><strong>Sentinel {sentinelActive&&<span className="sentinel-mode-label">{uiText('Attiva')}</span>} </strong><small>{profile?.plan === 'pro' ? uiText("Rete Sentinel e richieste di aiuto") : uiText("Vedi la rete e candidati come Sentinel")}</small></span>
           <ChevronRight className="w37-chevron-arrow" size={20}/>
         </button>
 

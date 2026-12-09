@@ -13,7 +13,7 @@ export default function SentinelApplicationScreen({networkIdentity,profile,onBac
  const[step,setStep]=useState(1),[busy,setBusy]=useState(false);
  const[form,setForm]=useState({documentType:'identity_card',documentCountry:profile?.birthCountry||'Italy',documentExpiry:'',documentFront:null,documentBack:null,selfieDocument:null,identityDeclaration:false,sentinelTermsAccepted:false,privacyNoticeAccepted:false});
  const set=(key,value)=>setForm(v=>({...v,[key]:value}));
- const profileComplete=Boolean(profile?.firstName&&profile?.lastName&&profile?.dateOfBirth&&profile?.birthCountry&&profile?.birthPlace&&profile?.email&&profile?.phone);
+ const profileComplete=Boolean(profile?.firstName&&profile?.lastName&&profile?.dateOfBirth&&profile?.email&&profile?.phone);
  const documentReady=Boolean(form.documentCountry&&form.documentExpiry&&form.documentFront&&(form.documentType!=='identity_card'||form.documentBack));
  const legalReady=form.identityDeclaration&&form.sentinelTermsAccepted&&form.privacyNoticeAccepted;
  async function submit(){setBusy(true);try{await applyAsSentinel(networkIdentity,{...form,challengeCode,sentinelTermsVersion:'1.3',privacyNoticeVersion:'1.3'});setToast?.({type:'success',text:uiText("Candidatura Sentinel inviata.")});await onSubmitted?.();}catch(error){setToast?.({type:'error',text:error.message});}finally{setBusy(false);}}
