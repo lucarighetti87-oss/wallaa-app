@@ -2925,7 +2925,68 @@ public class WallaaMokoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
 
 @objc(WallaaBridgeViewController)
 class WallaaBridgeViewController: CAPBridgeViewController {
-    override func capacitorDidLoad() { bridge?.registerPluginInstance(WallaaMokoPlugin()) }
+    private var lastLayoutJSON: String?
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(WallaaMokoPlugin())
+        bridge?.registerPluginInstance(WallaaLayoutPlugin())
+    }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
+                (controller: WallaaBridgeViewController, _: UITraitCollection) in
+                controller.publishWallaaLayout()
+            }
+        }
+        #endif
+    }
+    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); publishWallaaLayout() }
+    override func viewSafeAreaInsetsDidChange() { super.viewSafeAreaInsetsDidChange(); publishWallaaLayout() }
+    func wallaaLayoutSnapshot() -> [String: Any] {
+        var edge = "bottom"
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            switch traitCollection.verticalBarEdge {
+            case .leading: edge = rtl ? "right" : "left"
+            case .trailing: edge = rtl ? "left" : "right"
+            default: break
+            }
+        }
+        #endif
+        let insets = view.safeAreaInsets
+        var statusBottom: CGFloat = 0
+        if let frame = view.window?.windowScene?.statusBarManager?.statusBarFrame {
+            let status = view.convert(frame, from: nil).intersection(view.bounds)
+            if !status.isNull && !status.isEmpty { statusBottom = status.maxY }
+        }
+        return ["navigationEdge": edge, "statusBottom": statusBottom,
+                "safeArea": ["top": insets.top, "right": insets.right,
+                             "bottom": insets.bottom, "left": insets.left]]
+    }
+    private func publishWallaaLayout() {
+        guard let webView = bridge?.webView,
+              let data = try? JSONSerialization.data(withJSONObject: wallaaLayoutSnapshot(), options: [.sortedKeys]),
+              let json = String(data: data, encoding: .utf8), json != lastLayoutJSON else { return }
+        lastLayoutJSON = json
+        webView.evaluateJavaScript("window.__wallaaNativeLayout=\(json);window.dispatchEvent(new CustomEvent('wallaa:native-layout',{detail:window.__wallaaNativeLayout}));", completionHandler: nil)
+    }
+}
+
+@objc(WallaaLayoutPlugin)
+public class WallaaLayoutPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "WallaaLayoutPlugin"
+    public let jsName = "WallaaLayout"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "snapshot", returnType: CAPPluginReturnPromise)]
+    @objc func snapshot(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let controller = self.bridge?.viewController as? WallaaBridgeViewController else {
+                call.reject("Layout unavailable."); return
+            }
+            call.resolve(controller.wallaaLayoutSnapshot())
+        }
+    }
 }
 
 // Consumes distinct AA08 increments only, after authentication/baseline checks.
